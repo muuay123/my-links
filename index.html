@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="theme-color" content="#534AB7"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="My Links"/>
+<title>My Links</title>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icons/icon-192.png"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#fff;--bg2:#f5f5f7;--bg3:#ebebed;
+  --txt:#1a1a1a;--txt2:#6e6e73;--txt3:#aeaeb2;
+  --border:#e0e0e5;--border2:#c8c8ce;
+  --purple:#534AB7;--purple-light:#EEEDFE;--purple-text:#3C3489;
+  --radius:12px;--radius-sm:8px;--radius-xs:6px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1c1e;--bg2:#2c2c2e;--bg3:#3a3a3c;
+    --txt:#f2f2f7;--txt2:#aeaeb2;--txt3:#6e6e73;
+    --border:#3a3a3c;--border2:#48484a;
+    --purple-light:#2e2a5e;--purple-text:#AFA9EC;
+  }
+}
+html,body{height:100%;background:var(--bg3);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overflow:hidden}
+.app{max-width:430px;margin:0 auto;height:100vh;display:flex;flex-direction:column;background:var(--bg3);overflow:hidden}
+
+/* Header */
+.header{background:var(--bg);border-bottom:0.5px solid var(--border);padding:env(safe-area-inset-top,12px) 16px 0;flex-shrink:0}
+.header-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px}
+.header-top h1{font-size:20px;font-weight:600;color:var(--txt)}
+.hbtns{display:flex;gap:8px}
+.icon-btn{width:34px;height:34px;border:0.5px solid var(--border2);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);color:var(--txt2)}
+.add-btn{background:var(--purple);border-color:var(--purple);color:#fff}
+.search-row{padding-bottom:10px}
+.search-wrap{position:relative}
+.search-wrap svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--txt3);pointer-events:none}
+#search-inp{width:100%;padding:9px 12px 9px 34px;border:0.5px solid var(--border);border-radius:var(--radius-sm);background:var(--bg2);color:var(--txt);font-size:14px;outline:none}
+#search-inp:focus{border-color:var(--purple)}
+
+/* Cats */
+.cats{display:flex;gap:8px;padding:10px 16px;background:var(--bg);overflow-x:auto;border-bottom:0.5px solid var(--border);flex-shrink:0}
+.cats::-webkit-scrollbar{display:none}
+.cat-chip{flex-shrink:0;padding:6px 14px;border-radius:20px;font-size:13px;cursor:pointer;border:0.5px solid var(--border);background:var(--bg2);color:var(--txt2);font-weight:500;-webkit-user-select:none;user-select:none}
+.cat-chip.active{background:var(--purple-light);border-color:#AFA9EC;color:var(--purple-text)}
+
+/* Links */
+.links-scroll{flex:1;overflow-y:auto;padding:12px 16px 80px;-webkit-overflow-scrolling:touch}
+.link-card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-bottom:10px}
+.link-top{display:flex;align-items:flex-start;gap:10px}
+.link-fav{width:36px;height:36px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px;font-weight:600}
+.link-info{flex:1;min-width:0}
+.link-title{font-size:14px;font-weight:500;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.link-url{font-size:11px;color:var(--txt3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.link-cat{font-size:11px;padding:3px 8px;border-radius:12px;margin-top:6px;display:inline-block;font-weight:500}
+.link-acts{display:flex;gap:2px;flex-shrink:0}
+.la{width:32px;height:32px;border:none;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-xs);color:var(--txt3)}
+.la:active{background:var(--bg2)}
+.empty{text-align:center;padding:60px 20px;color:var(--txt3);font-size:14px}
+.empty svg{display:block;margin:0 auto 12px;opacity:.4}
+
+/* FAB removed — using header button */
+
+/* Toast */
+.toast{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);left:50%;transform:translateX(-50%);background:var(--purple);color:#fff;padding:10px 20px;border-radius:24px;font-size:13px;font-weight:500;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none;z-index:999}
+.toast.show{opacity:1}
+
+/* Bottom sheet */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;opacity:0;pointer-events:none;transition:opacity .25s}
+.sheet-bg.open{opacity:1;pointer-events:all}
+.sheet{position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:0 auto;background:var(--bg);border-radius:20px 20px 0 0;padding:0 16px calc(env(safe-area-inset-bottom,0px) + 24px);z-index:101;transform:translateY(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);max-height:90vh;overflow-y:auto}
+.sheet.open{transform:translateY(0)}
+.sheet-handle{width:40px;height:4px;background:var(--border2);border-radius:2px;margin:12px auto 16px}
+.sheet h2{font-size:16px;font-weight:600;color:var(--txt);margin-bottom:16px}
+.field{margin-bottom:13px}
+.field label{font-size:11px;color:var(--txt2);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px;font-weight:500}
+.field input,.field select{width:100%;padding:10px 12px;border:0.5px solid var(--border2);border-radius:var(--radius-sm);background:var(--bg2);color:var(--txt);font-size:15px;outline:none;-webkit-appearance:none;appearance:none}
+.field input:focus,.field select:focus{border-color:var(--purple)}
+.field-row{display:flex;gap:8px;align-items:flex-end}
+.field-row .field{flex:1;margin-bottom:0}
+.fetch-btn{padding:10px 14px;border-radius:var(--radius-sm);border:0.5px solid #AFA9EC;background:var(--purple-light);color:var(--purple-text);font-size:13px;cursor:pointer;white-space:nowrap;font-weight:500;margin-top:14px}
+.fetch-btn:disabled{opacity:.45;cursor:default}
+.fetch-status{font-size:12px;color:var(--txt3);margin-top:4px;min-height:16px}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.bp{padding:12px;border-radius:var(--radius-sm);border:none;background:var(--purple);color:#fff;font-size:15px;cursor:pointer;font-weight:500}
+.bs{padding:12px;border-radius:var(--radius-sm);border:0.5px solid var(--border2);background:none;color:var(--txt2);font-size:15px;cursor:pointer}
+.cat-item{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg2);border-radius:var(--radius-sm);margin-bottom:8px}
+.cat-cnt{font-size:11px;padding:3px 9px;border-radius:12px;font-weight:500}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-top">
+      <h1>My Links</h1>
+      <div class="hbtns">
+        <button class="icon-btn" onclick="openCatSheet()" aria-label="Categories">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7" cy="7" r="1" fill="currentColor"/></svg>
+        </button>
+        <button class="icon-btn add-btn" onclick="openAddSheet()" aria-label="Add link">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="search-row">
+      <div class="search-wrap">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" id="search-inp" placeholder="Search links..." oninput="renderLinks()" autocomplete="off"/>
+      </div>
+    </div>
+  </div>
+  <div class="cats" id="cats-row"></div>
+  <div class="links-scroll" id="links-list"></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<!-- Add/Edit sheet -->
+<div class="sheet-bg" id="form-bg" onclick="closeSheet('form')"></div>
+<div class="sheet" id="form-sheet">
+  <div class="sheet-handle"></div>
+  <h2 id="form-title">Add link</h2>
+  <div class="field-row">
+    <div class="field">
+      <label>URL</label>
+      <input id="inp-url" type="url" placeholder="https://..." oninput="onUrlInput()" autocomplete="off"/>
+    </div>
+    <button class="fetch-btn" id="fetch-btn" onclick="fetchTitle()" disabled>
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="vertical-align:-2px;margin-right:4px"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>Fetch
+    </button>
+  </div>
+  <div class="fetch-status" id="fetch-status"></div>
+  <div class="field">
+    <label>Title</label>
+    <input id="inp-title" placeholder="Page title" autocomplete="off"/>
+  </div>
+  <div class="field">
+    <label>Category</label>
+    <select id="inp-cat"></select>
+  </div>
+  <div class="btn-row">
+    <button class="bs" onclick="closeSheet('form')">Cancel</button>
+    <button class="bp" onclick="saveLink()">Save</button>
+  </div>
+</div>
+
+<!-- Categories sheet -->
+<div class="sheet-bg" id="cat-bg" onclick="closeSheet('cat')"></div>
+<div class="sheet" id="cat-sheet">
+  <div class="sheet-handle"></div>
+  <h2>Categories</h2>
+  <div class="field-row" style="margin-bottom:14px">
+    <div class="field" style="margin-bottom:0">
+      <label>New category</label>
+      <input id="inp-new-cat" placeholder="e.g. Finance" autocomplete="off" onkeydown="if(event.key==='Enter')addCategory()"/>
+    </div>
+    <button class="bp" style="padding:10px 16px;margin-top:14px;white-space:nowrap" onclick="addCategory()">Add</button>
+  </div>
+  <div id="cat-list"></div>
+  <button class="bs" style="width:100%;margin-top:8px" onclick="closeSheet('cat')">Done</button>
+</div>
+
+<script>
+const CAT_PALETTE=[
+  ['#EEEDFE','#3C3489'],['#E1F5EE','#085041'],['#FBEAF0','#72243E'],
+  ['#FAEEDA','#633806'],['#FAECE7','#712B13'],['#E6F1FB','#0C447C'],
+  ['#EAF3DE','#27500A'],['#F1EFE8','#444441']
+];
+function catColor(cat){
+  const i=state.cats.indexOf(cat);
+  return CAT_PALETTE[(i<0?0:i)%CAT_PALETTE.length];
+}
+const KEY='lsav_pwa_v1';
+function loadState(){
+  try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r);}catch(e){}
+  return{cats:['General','Work','Design','Dev','Reading'],links:[
+    {id:1,title:'Tailwind CSS Docs',url:'https://tailwindcss.com/docs',cat:'Dev'},
+    {id:2,title:'Dribbble – Design inspiration',url:'https://dribbble.com',cat:'Design'},
+    {id:3,title:'SAP Help Portal',url:'https://help.sap.com',cat:'Work'},
+  ],nextId:4};
+}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+let state=loadState();
+let activeCat='All';
+let editId=null;
+
+function openAddSheet(){
+  editId=null;
+  document.getElementById('form-title').textContent='Add link';
+  document.getElementById('inp-url').value='';
+  document.getElementById('inp-title').value='';
+  document.getElementById('fetch-status').textContent='';
+  document.getElementById('fetch-btn').disabled=true;
+  const sel=document.getElementById('inp-cat');
+  sel.innerHTML=state.cats.map(c=>`<option>${c}</option>`).join('');
+  sel.value=activeCat!=='All'?activeCat:state.cats[0];
+  openSheet('form');
+  setTimeout(()=>document.getElementById('inp-url').focus(),350);
+}
+function openCatSheet(){renderCatList();openSheet('cat');}
+function openSheet(k){
+  document.getElementById(k+'-bg').classList.add('open');
+  document.getElementById(k+'-sheet').classList.add('open');
+}
+function closeSheet(k){
+  document.getElementById(k+'-bg').classList.remove('open');
+  document.getElementById(k+'-sheet').classList.remove('open');
+}
+function onUrlInput(){
+  document.getElementById('fetch-btn').disabled=!document.getElementById('inp-url').value.trim();
+}
+async function fetchTitle(){
+  const url=document.getElementById('inp-url').value.trim();
+  if(!url)return;
+  const btn=document.getElementById('fetch-btn');
+  const st=document.getElementById('fetch-status');
+  btn.disabled=true;st.textContent='Fetching title...';
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:80,
+        messages:[{role:'user',content:`Return ONLY the website title as plain text (no quotes, no explanation) for: ${url}`}]})
+    });
+    const d=await r.json();
+    const t=d.content?.find(b=>b.type==='text')?.text?.trim()||'';
+    if(t){document.getElementById('inp-title').value=t;st.textContent='Title fetched!';}
+    else st.textContent='Could not fetch — enter manually';
+  }catch(e){st.textContent='Fetch failed — enter manually';}
+  btn.disabled=false;
+}
+function saveLink(){
+  const url=document.getElementById('inp-url').value.trim();
+  const title=document.getElementById('inp-title').value.trim()||url;
+  const cat=document.getElementById('inp-cat').value;
+  if(!url)return;
+  if(editId!==null){
+    const l=state.links.find(x=>x.id===editId);
+    if(l){l.url=url;l.title=title;l.cat=cat;}
+    editId=null;showToast('Link updated');
+  }else{
+    state.links.unshift({id:state.nextId++,title,url,cat});
+    showToast('Link saved');
+  }
+  persist();closeSheet('form');renderAll();
+}
+function deleteLink(id){
+  if(!confirm('Delete this link?'))return;
+  state.links=state.links.filter(l=>l.id!==id);
+  persist();renderLinks();showToast('Deleted');
+}
+function editLink(id){
+  const l=state.links.find(x=>x.id===id);if(!l)return;
+  editId=id;
+  document.getElementById('form-title').textContent='Edit link';
+  document.getElementById('inp-url').value=l.url;
+  document.getElementById('inp-title').value=l.title;
+  document.getElementById('fetch-status').textContent='';
+  document.getElementById('fetch-btn').disabled=false;
+  const sel=document.getElementById('inp-cat');
+  sel.innerHTML=state.cats.map(c=>`<option>${c}</option>`).join('');
+  sel.value=l.cat;
+  openSheet('form');
+}
+function copyLink(id){
+  const l=state.links.find(x=>x.id===id);if(!l)return;
+  navigator.clipboard?.writeText(l.url).catch(()=>{});
+  showToast('URL copied!');
+}
+function setActiveCat(c){activeCat=c;renderAll();}
+function renderCats(){
+  const cats=['All',...state.cats];
+  document.getElementById('cats-row').innerHTML=cats.map(c=>
+    `<button class="cat-chip${activeCat===c?' active':''}" onclick="setActiveCat('${esc(c)}')">${esc(c)}</button>`
+  ).join('');
+}
+function renderLinks(){
+  const q=document.getElementById('search-inp').value.toLowerCase();
+  let list=activeCat==='All'?state.links:state.links.filter(l=>l.cat===activeCat);
+  if(q)list=list.filter(l=>l.title.toLowerCase().includes(q)||l.url.toLowerCase().includes(q));
+  const ll=document.getElementById('links-list');
+  if(!list.length){
+    ll.innerHTML=`<div class="empty"><svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>${q?'No results found':'No links yet — tap + to add'}</div>`;
+    return;
+  }
+  ll.innerHTML=list.map(l=>{
+    const[bg,txt]=catColor(l.cat);
+    const init=(l.url.replace(/^https?:\/\//,'')[0]||'?').toUpperCase();
+    return`<div class="link-card">
+      <div class="link-top">
+        <div class="link-fav" style="background:${bg};color:${txt}">${init}</div>
+        <div class="link-info">
+          <div class="link-title">${esc(l.title)}</div>
+          <div class="link-url">${esc(l.url)}</div>
+          <span class="link-cat" style="background:${bg};color:${txt}">${esc(l.cat)}</span>
+        </div>
+        <div class="link-acts">
+          <button class="la" onclick="window.open('${esc(l.url)}','_blank')" aria-label="Open">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </button>
+          <button class="la" onclick="copyLink(${l.id})" aria-label="Copy">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          </button>
+          <button class="la" onclick="editLink(${l.id})" aria-label="Edit">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="la" onclick="deleteLink(${l.id})" aria-label="Delete" style="color:#E24B4A">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function renderAll(){renderCats();renderLinks();}
+function renderCatList(){
+  document.getElementById('cat-list').innerHTML=state.cats.map(c=>{
+    const[bg,txt]=catColor(c);
+    const n=state.links.filter(l=>l.cat===c).length;
+    return`<div class="cat-item">
+      <span style="flex:1;font-size:14px;color:var(--txt)">${esc(c)}</span>
+      <span class="cat-cnt" style="background:${bg};color:${txt}">${n} link${n!==1?'s':''}</span>
+      <button class="la" onclick="deleteCat('${esc(c)}')" aria-label="Delete ${esc(c)}">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>`;
+  }).join('');
+}
+function addCategory(){
+  const inp=document.getElementById('inp-new-cat');
+  const name=inp.value.trim();
+  if(!name||state.cats.includes(name))return;
+  state.cats.push(name);inp.value='';
+  persist();renderCatList();renderCats();
+}
+function deleteCat(c){
+  if(state.cats.length<=1){showToast('Need at least 1 category');return;}
+  if(!confirm(`Delete "${c}"? Its links move to "${state.cats.find(x=>x!==c)}"`))return;
+  state.cats=state.cats.filter(x=>x!==c);
+  const fb=state.cats[0];
+  state.links=state.links.map(l=>l.cat===c?{...l,cat:fb}:l);
+  if(activeCat===c)activeCat='All';
+  persist();renderCatList();renderAll();
+}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2000);
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
+}
+renderAll();
+</script>
+</body>
+</html>
